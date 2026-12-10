@@ -17,17 +17,20 @@ This recommendation is based on incomplete test coverage rather than a confirmed
 A total of five of the 21 planned scenarios were completed.
 
 **Automated testing**
-- TS01: Full product name search through the UI — PASS.
-- TS01: Full product name search through the API — PASS.
-- Additional Toolshop home page smoke test — PASS.
+- TS01: Full product name search through the UI — PASS. Evidence: [`TS01-full-name-search.spec.ts`](../tests/TS01-full-name-search.spec.ts).
+- TS01: Full product name search through the API — PASS. Evidence: [`TS01-product-search-api.spec.ts`](../tests/TS01-product-search-api.spec.ts).
+- Additional Toolshop home page smoke test — PASS. Evidence: [`smoke.spec.ts`](../tests/smoke.spec.ts).
+- Automated execution: three Playwright tests passed. The workflow can be reviewed in [GitHub Actions](https://github.com/Sharonah8/qa-bootcamp-capstone-sharon/actions).
 
 **Manual testing**
 - TS02: Partial product name search — PASS.
 - TS08: Hammer category filtering — PASS.
-- TS09: $30 to $50 price filtering — PASS.
+- TS09: $30–$50 price filtering — PASS.
 - TS16: Price sorting in both directions — PASS.
 
-No confirmed product defects were established during this test cycle. The exploratory slider automation attempt was incomplete and did not provide sufficient evidence to classify the behaviour as a product defect.
+The manual execution results and supporting screenshots are recorded in the [test plan](test-plan.md).
+
+No confirmed product defects were established during this test cycle. The exploratory slider automation attempt was incomplete and did not provide sufficient evidence to classify the behaviour as a product defect. See the [defect assessment](defects.md).
 
 ## 3. Outstanding Risks and Gaps
 
