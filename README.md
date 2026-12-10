@@ -1,71 +1,130 @@
-# QA Bootcamp Week 2 Starter
+﻿# Toolshop Release 2.4 â€” QA Capstone
 
-This is the starting point for Week 2 of the QA bootcamp. During the week you will use it to practise:
+**Feature:** Product Search, Filter and Sort
+**Application:** Practice Software Testing â€” Toolshop
+**Automation:** Playwright with TypeScript
+**Browser:** Chromium
 
-- TypeScript
-- Playwright (UI testing)
-- Postman (API testing)
-- The Toolshop REST API
+## Project Overview
 
-There are no tests in this repo. You will write them during the week.
+This repository contains the QA test plan, automated tests and supporting evidence for the Toolshop Release 2.4 product discovery functionality.
+
+The testing focuses on product-name search, category filtering, price filtering and sorting.
 
 ## Prerequisites
 
-Install these before you start:
+- Node.js
+- Git
+- Access to the Toolshop website and API
 
-- [Node.js](https://nodejs.org/) (the current LTS version)
-- [Git](https://git-scm.com/)
-- [VS Code](https://code.visualstudio.com/)
+## Setup and Running Tests
 
-## Setup
+Clone the repository and open its directory.
 
-Run these steps in order from a terminal.
+Before the first run, create your local environment file:
 
-1. Clone the repo and open the folder:
+```powershell
+Copy-Item .env.example .env
+```
 
-   ```bash
-   git clone <repo-url>
-   cd qa-bootcamp-week2-starter
-   ```
+Run these three commands in PowerShell:
 
-2. Install the dependencies:
+**1. Install project dependencies**
 
-   ```bash
-   npm install
-   ```
+```powershell
+npm install
+```
 
-3. Install the Chromium browser for Playwright:
+**2. Install the Chromium browser**
 
-   ```bash
-   npx playwright install chromium
-   ```
+```powershell
+npx playwright install chromium
+```
 
-4. Copy `.env.example` to `.env`:
+**3. Run the automated test suite**
 
-   ```bash
-   cp .env.example .env
-   ```
+```powershell
+npm test
+```
 
-   `.env` already contains the Toolshop website URL (`TOOLSHOP_URL`) and the Toolshop API URL (`TOOLSHOP_API_URL`). Only change them if your trainer gives you different URLs.
+The `.env` file is excluded from Git. Do not commit it or expose any secrets it may contain.
 
-5. Check that your setup works:
+## Automated Test Coverage
 
-   ```bash
-   npm run check
-   ```
+The submitted automated suite contains three test files:
 
-   This sends a GET request to the Toolshop API's `/products` endpoint (no login needed). If everything is set up correctly, it prints your Node version, the HTTP status (200), the number of products, and a last line that says `PASS`.
+| Test file | What it checks |
+|---|---|
+| `tests/TS01-full-name-search.spec.ts` | Searches for a full product name through the UI and verifies matching results. |
+| `tests/TS01-product-search-api.spec.ts` | Calls the product search API and verifies the response and matching product names. |
+| `tests/smoke.spec.ts` | Checks that the Toolshop home page loads successfully. |
 
-> **Warning:** never commit `.env`. It is where your own settings and, later in the course, your secrets (keys, tokens, passwords) live. It is listed in `.gitignore` so Git ignores it. Do not remove it from there.
+**Automated scenario:** TS01 Full product name search (UI and API).
 
-## Folders
+## Manual Test Coverage
 
-| Folder     | What it is for |
-|------------|----------------|
-| `tests/`   | Your Playwright tests. It is empty for now; you will add tests during the week. |
-| `scripts/` | Helper scripts. `check.ts` checks your setup and is run by `npm run check`. |
+The following scenarios were executed manually:
 
-## Scripts
+| Scenario | What was tested | Result |
+|---|---|---|
+| TS02 | Partial product name search | PASS |
+| TS08 | Hammer category filtering | PASS |
+| TS09 | Minimum and maximum price filtering ($30 to $50) | PASS |
+| TS16 | Price sorting, low-to-high and high-to-low | PASS |
 
-- `npm run check`: checks your `.env` and that you can reach the Toolshop API.
-- `npm test`: runs the Playwright tests in `tests/`.
+Screenshots and observations are recorded in `docs/test-plan.md`.
+
+## Testing Not Completed
+
+The following planned scenarios were not executed:
+
+- TS03 to TS07: Case sensitivity, whitespace, special characters, no-match searches and clearing search.
+- TS10 to TS15: Price boundaries, invalid price ranges, combined filters, clearing individual filters and name sorting.
+- TS17 to TS21: Sorting across all results, UI/API comparison, empty filtered results, performance and equal-price sorting.
+
+These scenarios remain outstanding and should not be interpreted as passed.
+
+## Defects and Expected Failures
+
+No confirmed product defects were established during this test cycle.
+
+No tests in the submitted suite are marked as expected failures using `test.fixme()`.
+
+An exploratory attempt to automate slider interaction was abandoned because the test was not completed. Its failure was not sufficient evidence to classify the slider as a product defect. The unfinished exploratory test was removed from the submitted suite.
+
+The detailed assessment and testing limitations are documented in `docs/defects.md`.
+
+## Project Structure
+
+```text
+.
+.github/
+workflows/
+docs/
+test-plan.md
+defects.md
+image*.png
+pages/
+ProductsPage.ts
+tests/
+smoke.spec.ts
+TS01-full-name-search.spec.ts
+TS01-product-search-api.spec.ts
+playwright.config.ts
+package.json
+README.md
+```
+
+## Limitations
+
+- Testing was performed against the live Toolshop website and API.
+- The actual Release 2.4 release candidate was not independently verified.
+- Only selected scenarios were completed within the available testing period.
+- Mobile, accessibility, comprehensive performance and full security testing were outside this test cycle.
+- The live product catalogue may change, affecting test data and results.
+
+## Supporting Documentation
+
+- `docs/test-plan.md` Test scope, risks, scenarios, execution results and evidence.
+- `docs/defects.md` Defect assessment, confidence and remaining testing gaps.
+- `pages/ProductsPage.ts` Page Object Model for UI testing.

@@ -1,4 +1,4 @@
-# Toolshop Release 2.4 — Test Plan
+﻿# Toolshop Release 2.4 — Test Plan
 
 **Prepared by:** QA
 **Feature:** Product Search, Filter and Sort
@@ -96,48 +96,13 @@ The scenarios are prioritised according to customer impact and the confirmed req
 |---|---|---|---|---|---|---|
 | TS01 | Search using a full product name | Enter a valid full product name and apply search. | The matching product is displayed and unrelated products are excluded. | Product Owner answers; product brief. | UI + API | Yes |
 | TS02 | Search using a partial product name | Enter part of a valid product name and inspect results. | Products containing the search term anywhere in their names are displayed. | Product Owner answers. | UI + API | Yes |
-
-
-Field	      Result
-Scenario	  TS02 – Partial product name search
-Status	      PASS
-Observation   Searching for pliers returned four matching products: Combination Pliers, Pliers, Long Nose Pliers and Slip Joint Pliers. All returned names contain the search term.
-Evidence	![alt text](image.png)
-
-
-
 | TS03 | Search using different letter cases | Search using lowercase, uppercase and mixed-case versions of a product name. | Equivalent matching products are returned regardless of letter case. | Product Owner answers. | UI + API | Yes |
 | TS04 | Search using leading and trailing spaces | Enter a valid product name with spaces before and after it. | Surrounding spaces are ignored and matching products are returned. | Product Owner answers. | UI + API | Yes |
 | TS05 | Search using special characters | Search using a term containing special characters. | Special characters are treated as plain text and do not break the page. | Product Owner answers. | UI + API | Yes |
 | TS06 | Search using a term with no matching products | Enter a search term that does not match any product. | No unrelated products are displayed and a clear no-results message appears. | Product Owner answers. | UI + API | Yes |
 | TS07 | Clear an active search | Search for a product, then clear the search. | The search restriction is removed and the full catalogue is displayed. | Product Owner answers. | UI | Yes |
 | TS08 | Filter products by category | Select a category and inspect the displayed products. | Every displayed product belongs to the selected category. | Product brief; observed UI behaviour. | UI + API | Yes |
-
-
-Scenario:    TS08 – Category filter
-Status:      PASS
-Observation: Selecting the Hammer category displayed seven products: Claw Hammer with Shock Reduction grip, Hammer, Claw Hammer, Thor Hammer, Sledgehammer, Claw Hammer with Fiberglass Handle and Court Hammer.
-Evidence: ![alt text](image-1.png)
-
-
 | TS09 | Apply a minimum and maximum price range | Set a minimum and maximum price and inspect results. | All displayed products have prices within the selected range. | Product brief; Product Owner answers. | UI + API | Yes |
-
-PASS:
-Product	Price
-Safety helmet face shield	$35.62
-Superthin protective gloves	$38.45
-Open-ended spanners set	$38.51
-Construction helmet	$41.29
-Wood carving chisels	$45.23
-Cordless drill 12 volt	$46.50
-Bolt cutters	$48.41
-
-Test-plan observation:
-
-Searching within the $30–$50 price range returned seven products. All displayed prices were within the selected range.
-Evidence: ![alt text](image-2.png)
-
-
 | TS10 | Verify minimum and maximum price boundaries | Identify products priced exactly at the selected limits and apply the range. | Products at both boundaries are included; products outside the range are excluded. | Product Owner answers. | UI + API | Yes |
 | TS11 | Apply an invalid price range | Set a minimum price higher than the maximum price and apply the filter. | The application rejects the range or returns no matching products without crashing. | Assumption 2. | UI + API | If time permits |
 | TS12 | Combine search and category filtering | Enter a search term and select a category. | Every displayed product matches the search term and belongs to the selected category. | Product Owner answers. | UI + API | Yes |
@@ -145,22 +110,89 @@ Evidence: ![alt text](image-2.png)
 | TS14 | Clear one filter while retaining others | Apply search, category and price filters, then clear only one filter. | The cleared restriction is removed while the other filters remain active. | Assumption 1. | UI | Yes |
 | TS15 | Sort products by name in ascending and descending order | Select Name A–Z, verify ordering, then select Name Z–A. | Products are displayed in the selected alphabetical order across all results. | Product brief; Product Owner answers. | UI + API | Yes |
 | TS16 | Sort products by price in ascending and descending order | Select Price Low–High, then Price High–Low. | Products are displayed in the selected numerical price order across all results. | Product brief; Product Owner answers. | UI + API | Yes |
-
-PASS:
-Test-plan observation:
-Sorting by price High to Low displayed the highest-priced product first (Drawer Tool Cabinet, $89.55). Sorting Low to High displayed the lowest-priced product first (Washers, $3.55). Both sort directions behaved as expected.
-![alt text](image-3.png)
-![alt text](image-4.png)
-
-
-
 | TS17 | Verify sorting across all results | Use a catalogue with multiple result pages and apply a sort option. | Sorting applies to the complete result set, not just the currently visible page. | Product Owner answers. | UI + API | Yes |
 | TS18 | Compare UI search results with API results | Search for the same term in the UI and API and compare matching product information. | The UI and API return consistent matching product information. | Product Owner answers; API documentation. | UI + API | Yes |
 | TS19 | Verify empty results after applying filters | Apply a category, search term or price range that produces no matches. | No unrelated products are displayed and the user receives clear feedback. | Product Owner answers. | UI | Yes |
 | TS20 | Measure search and filtering response times | Record the time taken for search and filtering operations. | Operations complete in approximately two seconds under normal conditions. | Product Owner answers. | UI + API | Partially — automate API timing; observe UI timing. |
 | TS21 | Verify equal-price sorting behaviour | Identify products with equal prices and sort by price. | Results remain consistent and the application does not produce errors. Exact tie-breaking order remains unspecified. | Assumption 3. | UI + API | Exploratory initially |
 
-**Scenario notes:**
+### Manual execution evidence
+
+**TS02 — Partial product name search**
+
+- **Status:** PASS
+- **Observation:** Searching for `pliers` returned four matching products: Combination Pliers, Pliers, Long Nose Pliers and Slip Joint Pliers. All returned names contain the search term.
+- **Evidence:** `image.png`
+
+**TS08 — Category filter**
+
+- **Status:** PASS
+- **Observation:** Selecting the Hammer category displayed seven products: Claw Hammer with Shock Reduction grip, Hammer, Claw Hammer, Thor Hammer, Sledgehammer, Claw Hammer with Fiberglass Handle and Court Hammer.
+- **Evidence:** `image-1.png`
+
+**TS09 — Price range**
+
+- **Status:** PASS
+- **Selected range:** $30–$50
+- **Observation:** Searching within the selected price range returned seven products. All displayed prices were within the selected range.
+
+| Product | Price |
+|---|---:|
+| Safety helmet face shield | $35.62 |
+| Superthin protective gloves | $38.45 |
+| Open-ended spanners set | $38.51 |
+| Construction helmet | $41.29 |
+| Wood carving chisels | $45.23 |
+| Cordless drill 12 volt | $46.50 |
+| Bolt cutters | $48.41 |
+
+- **Evidence:** `image-2.png`
+
+**TS16 — Price sorting**
+
+- **Status:** PASS
+- **Observation:** Sorting by price High to Low displayed the highest-priced product first (Drawer Tool Cabinet, $89.55). Sorting Low to High displayed the lowest-priced product first (Washers, $3.55). Both sort directions behaved as expected.
+- **Evidence:** `image-3.png` and `image-4.png`
+
+### 5.1 Test Execution Summary
+
+Testing was completed against the live Toolshop website and API within the available testing period.
+
+**Automated scenarios**
+
+| Scenario | Execution | Result |
+|---|---|---|
+| TS01 — Full product name search | Playwright UI test | PASS |
+| TS01 — Full product name search | Playwright API test | PASS |
+
+An additional smoke test was also executed successfully.
+
+**Manual scenarios**
+
+| Scenario | Result | Observation |
+|---|---|---|
+| TS02 — Partial product name search | PASS | Searching for "pliers" returned four matching products. |
+| TS08 — Category filter | PASS | Selecting Hammer displayed seven products. |
+| TS09 — Price range | PASS | The $30–$50 range returned seven products, all within the selected range. |
+| TS16 — Price sorting | PASS | Low-to-high and high-to-low sorting displayed the expected lowest- and highest-priced products first. |
+
+**Scenarios not executed**
+
+The following scenarios were not completed during this test cycle:
+
+TS03, TS04, TS05, TS06, TS07, TS10, TS11, TS12, TS13, TS14, TS15, TS17, TS18, TS19, TS20 and TS21.
+
+These scenarios remain outstanding and should not be interpreted as passed.
+
+**Exploratory testing limitation**
+
+An exploratory attempt was made to automate slider interaction. The test was not completed, and the observed failure was not established as a confirmed product defect. The unfinished exploratory test was removed from the submitted automated suite.
+
+**Overall execution assessment**
+
+Five of the 21 planned scenarios were completed: one scenario was automated through both UI and API tests, while four were executed manually. The remaining scenarios require further testing. Consequently, the results provide evidence of selected product discovery behaviours but do not establish complete Release 2.4 coverage.
+
+### Scenario notes
 
 - Test data should be selected from the current catalogue rather than relying on fixed product IDs or product counts.
 - API tests should validate response status and relevant response data, not only whether a request succeeds.
