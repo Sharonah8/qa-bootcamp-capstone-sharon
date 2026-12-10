@@ -16,19 +16,21 @@ Testing will cover both the user interface and API, with automated tests for sel
 The following features and behaviours are in scope:
 
 - Search products using full and partial product names.
-- Verify search behaviour for terms with no matching products.
-- Verify case-insensitive search.
+- Verify that search is case-insensitive.
+- Verify that leading and trailing spaces are ignored.
+- Verify that special characters are treated as plain text and do not break the page.
+- Verify that an empty search displays the full catalogue.
+- Verify that searches with no matches display a clear message.
 - Clear search and restore the product listing.
 - Filter products by category.
-- Filter products by minimum and maximum price.
-- Verify minimum and maximum price boundaries.
+- Filter products by minimum and maximum price, including both boundaries.
 - Combine search, category and price filters.
 - Verify that clearing one filter preserves other active filters.
 - Sort products by name in ascending and descending order.
 - Sort products by price in ascending and descending order.
-- Verify empty-result messages.
+- Verify that sorting applies to all results, not only the visible page.
 - Compare selected UI results with API responses.
-- Observe and measure search, filtering and sorting response times.
+- Measure search, filtering and sorting response times against the approximately two-second target under normal conditions.
 
 ## 2. Exclusions
 
@@ -40,77 +42,133 @@ The following areas are excluded from this test cycle:
 - **Product creation, editing and deletion:** Product administration is outside the release scope.
 - **Full load and stress testing:** The available three-day testing period and live environment are not suitable for comprehensive performance testing.
 - **Full security penetration testing:** Security testing is not the primary objective of this exercise.
-- **Comprehensive cross-browser and mobile-device testing:** Chromium will be prioritised within the available time.
-- **CO2 Rating sorting as a mandatory release requirement:** Pending confirmation from the product owner.
+- **Comprehensive cross-browser testing:** Chromium will be prioritised within the available time.
+- **Mobile and accessibility testing:** The Product Owner has not decided whether these are requirements for this release. They will not be treated as verified coverage.
+- **CO2 Rating sorting:** The Product Owner has not clarified whether this is part of the mandatory Release 2.4 scope.
 
 ## 3. Assumptions
 
-The following assumptions will guide testing where the requirements are unclear:
+The following assumptions will guide testing where the requirements remain unclear:
 
-1. Product-name search supports partial matches, not only exact matches.
-2. Search is case-insensitive.
-3. Leading and trailing spaces in search terms are ignored.
-4. Selecting a category displays only products belonging to that category.
-5. Multiple active filters are applied together, and every displayed product must satisfy all selected conditions.
-6. Minimum and maximum price boundaries are inclusive.
-7. A minimum price greater than the maximum price should be rejected or return no matching products without producing an application error.
-8. Clearing one filter should preserve other active filters.
-9. Name and price sorting should support both ascending and descending order.
-10. Products with equal names or prices should not cause inconsistent results or application errors. Tie-breaking behaviour requires clarification.
-11. Search and filtering should provide clear feedback when no products match.
-12. CO2 Rating sorting is not mandatory unless confirmed by the product owner.
-13. The performance target will be confirmed with the product owner before a performance pass/fail decision is made.
+1. Clearing an individual filter should remove only that filter while preserving other active filters.
+2. A minimum price greater than the maximum price should be rejected or return no matching products without producing an application error.
+3. Products with equal prices should be displayed consistently. The exact tie-breaking order has not been specified.
+4. Products with equal names should not cause inconsistent results or application errors. The exact tie-breaking order has not been specified.
+5. Currency and decimal precision for price filtering have not been explicitly clarified.
+6. Maximum search input length has not been specified. Testing will use reasonable search terms and observe how the application handles longer inputs.
+7. Mobile and accessibility requirements remain undecided for this release.
+8. CO2 Rating sorting is not treated as a mandatory requirement until the Product Owner confirms its scope.
 
-These assumptions will be reviewed against the product owner's answers on Thursday. Any changes will be documented in the test plan.
+The following behaviours are confirmed by the Product Owner and are requirements, not assumptions:
+
+- Search is case-insensitive.
+- Search supports partial matches anywhere in the product name.
+- Leading and trailing spaces are ignored.
+- Special characters are treated as plain text and must not break the page.
+- An empty search displays the full catalogue.
+- Both price boundaries are inclusive.
+- Search, category and price filters can be combined.
+- Sorting applies to all results, not only the visible page.
+- No-results searches display a clear message.
+- Search and filtering should take approximately two seconds under normal conditions.
 
 ## 4. Risks
 
-The following are initial QA risk assessments based on the feature requirements and potential customer impact. Likelihood and impact ratings are estimates, not measured defect rates.
+The following are QA risk assessments based on potential customer impact. Likelihood and impact ratings are estimates, not measured defect rates.
 
 | Rank | Risk | Likelihood | Impact | Test response |
 |---|---|---|---|---|
-| 1 | Search returns incorrect or irrelevant products. | Medium | High | Test full, partial, case-insensitive and no-match searches. |
+| 1 | Search returns incorrect or irrelevant products. | Medium | High | Test full, partial, case-insensitive, whitespace and special-character searches. |
 | 2 | Combined filters return products that do not satisfy all selected conditions. | Medium | High | Test search, category and price filters individually and together. |
 | 3 | Price filtering mishandles minimum or maximum boundaries. | Medium | High | Test products at, below and above the selected price limits. |
-| 4 | Sorting displays products in the wrong order. | Medium | Medium | Verify ascending and descending name and price sorting. |
-| 5 | Search and filtering are too slow for a good shopping experience. | Medium | High | Measure response times and compare them with the agreed target. |
+| 4 | Sorting displays products in the wrong order or sorts only the visible page. | Medium | High | Verify ascending and descending sorting across all results. |
+| 5 | Search and filtering exceed the expected response time. | Medium | High | Measure response times and compare them with the approximately two-second target. |
 | 6 | Clearing one filter unintentionally removes other active filters. | Medium | Medium | Apply multiple filters, clear one and verify the remaining restrictions. |
 | 7 | Empty-result states provide unclear or misleading feedback. | Medium | Medium | Search and filter using criteria that return no products. |
 | 8 | Changes in the product catalogue make tests unreliable. | Medium | Medium | Select test data dynamically and avoid fixed product IDs or catalogue counts. |
+| 9 | Special characters break search functionality or produce unexpected behaviour. | Low | High | Search using special characters and verify that the page remains functional. |
 
 ## 5. Scenarios
 
-The following scenarios are prioritised according to the risks above. Expected-result sources are the product brief, API documentation, product owner clarification or explicitly stated assumptions. Observed behaviour in the current application is useful exploration evidence but is not treated as a requirement source.
+The scenarios are prioritised according to customer impact and the confirmed requirements. Expected-result sources distinguish Product Owner requirements from unresolved assumptions.
 
 | ID | Scenario | Steps | Expected result | Expected-result source | Type | Automate? |
 |---|---|---|---|---|---|---|
-| TS01 | Search using a full product name | 1. Open the product listing. 2. Enter a valid full product name. 3. Submit or apply the search. | The matching product is displayed, and unrelated products are excluded. | Product brief; assumption 1, subject to PO confirmation. | UI + API | Yes |
-| TS02 | Search using a partial product name | 1. Enter part of a valid product name. 2. Apply the search. 3. Inspect the returned products. | Products matching the partial search term are displayed. | Assumption 1; product owner confirmation pending. | UI + API | Yes |
-| TS03 | Search using different letter cases | 1. Search using a product name in lowercase. 2. Repeat using uppercase or mixed case. 3. Compare the results. | Search returns equivalent matching products regardless of letter case. | Assumption 2; product owner confirmation pending. | UI + API | Yes |
-| TS04 | Search using leading and trailing spaces | 1. Enter a valid product name with spaces before and after it. 2. Apply the search. | The search handles surrounding spaces without incorrectly excluding matching products. | Assumption 3; product owner confirmation pending. | UI + API | Yes |
-| TS05 | Search using a term with no matching products | 1. Enter a search term that does not match any product. 2. Apply the search. | No products are displayed, and a clear empty-result message is provided. | Assumption 11; product owner confirmation pending. | UI + API | Yes |
-| TS06 | Clear an active search | 1. Search for a product. 2. Clear the search term or use the clear control. | The search restriction is removed and the product listing is restored. | Assumption 8; product owner confirmation pending. | UI | Yes |
-| TS07 | Filter products by category | 1. Open the category filter. 2. Select a category. 3. Inspect the displayed products. | Every displayed product belongs to the selected category. | Product brief; assumption 4. | UI + API | Yes |
-| TS08 | Apply a minimum and maximum price range | 1. Set a minimum price. 2. Set a maximum price. 3. Apply the filter. 4. Inspect product prices. | All displayed products have prices within the selected range. | Product brief; assumption 6, subject to PO confirmation. | UI + API | Yes |
-| TS09 | Verify minimum and maximum price boundaries | 1. Identify products priced exactly at the minimum and maximum values. 2. Apply the corresponding price range. 3. Inspect the results. | Products priced exactly at either boundary are included. Products outside the range are excluded. | Assumption 6; product owner confirmation pending. | UI + API | Yes |
-| TS10 | Apply an invalid price range | 1. Set a minimum price higher than the maximum price. 2. Apply the filter. | The application rejects the invalid range or displays no matching products without crashing or returning misleading results. | Assumption 7; product owner confirmation pending. | UI + API | Yes |
-| TS11 | Combine search and category filtering | 1. Enter a valid product search term. 2. Select a category. 3. Inspect the results. | Every displayed product matches the search term and belongs to the selected category. | Assumption 5; product owner confirmation pending. | UI + API | Yes |
-| TS12 | Combine search, category and price filtering | 1. Enter a search term. 2. Select a category. 3. Set a price range. 4. Inspect every returned product. | Every displayed product satisfies the search, category and price conditions simultaneously. | Assumption 5; product owner confirmation pending. | UI + API | Yes |
-| TS13 | Clear one filter while retaining others | 1. Apply a search term, category and price range. 2. Clear only the category filter. 3. Inspect the results. | The category restriction is removed while the search and price restrictions remain active. | Assumption 8; product owner confirmation pending. | UI | Yes |
-| TS14 | Sort products by name in ascending and descending order | 1. Display multiple products. 2. Select Name A–Z. 3. Verify ordering. 4. Select Name Z–A. 5. Verify ordering again. | Products are displayed in the selected alphabetical order. | Product brief; API documentation for supported name sorting. | UI + API | Yes |
-| TS15 | Sort products by price in ascending and descending order | 1. Display multiple products with different prices. 2. Select Price Low–High. 3. Verify ordering. 4. Select Price High–Low. 5. Verify ordering again. | Products are displayed in the selected numerical price order. | Product brief; API documentation for supported price sorting. | UI + API | Yes |
-| TS16 | Compare UI search results with API results | 1. Search for a valid product term in the UI. 2. Send the equivalent API search request. 3. Compare matching product information. | The UI and API return consistent matching product information. | API documentation; product brief search requirement. | UI + API | Yes |
-| TS17 | Verify empty results after applying filters | 1. Apply a category, search term or price range that produces no matches. 2. Inspect the results area. | No unrelated products are displayed, and the user receives clear feedback. | Assumption 11; product owner confirmation pending. | UI | Yes |
-| TS18 | Measure search and filtering response times | 1. Record the time taken for a search request. 2. Record the time taken for category and price filtering. 3. Compare the measurements with the agreed target. | Operations complete within the performance threshold agreed with the product owner. Until the target is confirmed, record measurements without assigning a performance pass/fail verdict. | Product owner performance target; confirmation pending. | UI + API | Partially — automate API timing; observe UI timing. |
+| TS01 | Search using a full product name | Enter a valid full product name and apply search. | The matching product is displayed and unrelated products are excluded. | Product Owner answers; product brief. | UI + API | Yes |
+| TS02 | Search using a partial product name | Enter part of a valid product name and inspect results. | Products containing the search term anywhere in their names are displayed. | Product Owner answers. | UI + API | Yes |
+
+
+Field	      Result
+Scenario	  TS02 – Partial product name search
+Status	      PASS
+Observation   Searching for pliers returned four matching products: Combination Pliers, Pliers, Long Nose Pliers and Slip Joint Pliers. All returned names contain the search term.
+Evidence	![alt text](image.png)
+
+
+
+| TS03 | Search using different letter cases | Search using lowercase, uppercase and mixed-case versions of a product name. | Equivalent matching products are returned regardless of letter case. | Product Owner answers. | UI + API | Yes |
+| TS04 | Search using leading and trailing spaces | Enter a valid product name with spaces before and after it. | Surrounding spaces are ignored and matching products are returned. | Product Owner answers. | UI + API | Yes |
+| TS05 | Search using special characters | Search using a term containing special characters. | Special characters are treated as plain text and do not break the page. | Product Owner answers. | UI + API | Yes |
+| TS06 | Search using a term with no matching products | Enter a search term that does not match any product. | No unrelated products are displayed and a clear no-results message appears. | Product Owner answers. | UI + API | Yes |
+| TS07 | Clear an active search | Search for a product, then clear the search. | The search restriction is removed and the full catalogue is displayed. | Product Owner answers. | UI | Yes |
+| TS08 | Filter products by category | Select a category and inspect the displayed products. | Every displayed product belongs to the selected category. | Product brief; observed UI behaviour. | UI + API | Yes |
+
+
+Scenario:    TS08 – Category filter
+Status:      PASS
+Observation: Selecting the Hammer category displayed seven products: Claw Hammer with Shock Reduction grip, Hammer, Claw Hammer, Thor Hammer, Sledgehammer, Claw Hammer with Fiberglass Handle and Court Hammer.
+Evidence: ![alt text](image-1.png)
+
+
+| TS09 | Apply a minimum and maximum price range | Set a minimum and maximum price and inspect results. | All displayed products have prices within the selected range. | Product brief; Product Owner answers. | UI + API | Yes |
+
+PASS:
+Product	Price
+Safety helmet face shield	$35.62
+Superthin protective gloves	$38.45
+Open-ended spanners set	$38.51
+Construction helmet	$41.29
+Wood carving chisels	$45.23
+Cordless drill 12 volt	$46.50
+Bolt cutters	$48.41
+
+Test-plan observation:
+
+Searching within the $30–$50 price range returned seven products. All displayed prices were within the selected range.
+Evidence: ![alt text](image-2.png)
+
+
+| TS10 | Verify minimum and maximum price boundaries | Identify products priced exactly at the selected limits and apply the range. | Products at both boundaries are included; products outside the range are excluded. | Product Owner answers. | UI + API | Yes |
+| TS11 | Apply an invalid price range | Set a minimum price higher than the maximum price and apply the filter. | The application rejects the range or returns no matching products without crashing. | Assumption 2. | UI + API | If time permits |
+| TS12 | Combine search and category filtering | Enter a search term and select a category. | Every displayed product matches the search term and belongs to the selected category. | Product Owner answers. | UI + API | Yes |
+| TS13 | Combine search, category and price filtering | Enter a search term, select a category and set a price range. | Every displayed product satisfies all three conditions simultaneously. | Product Owner answers. | UI + API | Yes |
+| TS14 | Clear one filter while retaining others | Apply search, category and price filters, then clear only one filter. | The cleared restriction is removed while the other filters remain active. | Assumption 1. | UI | Yes |
+| TS15 | Sort products by name in ascending and descending order | Select Name A–Z, verify ordering, then select Name Z–A. | Products are displayed in the selected alphabetical order across all results. | Product brief; Product Owner answers. | UI + API | Yes |
+| TS16 | Sort products by price in ascending and descending order | Select Price Low–High, then Price High–Low. | Products are displayed in the selected numerical price order across all results. | Product brief; Product Owner answers. | UI + API | Yes |
+
+PASS:
+Test-plan observation:
+Sorting by price High to Low displayed the highest-priced product first (Drawer Tool Cabinet, $89.55). Sorting Low to High displayed the lowest-priced product first (Washers, $3.55). Both sort directions behaved as expected.
+![alt text](image-3.png)
+![alt text](image-4.png)
+
+
+
+| TS17 | Verify sorting across all results | Use a catalogue with multiple result pages and apply a sort option. | Sorting applies to the complete result set, not just the currently visible page. | Product Owner answers. | UI + API | Yes |
+| TS18 | Compare UI search results with API results | Search for the same term in the UI and API and compare matching product information. | The UI and API return consistent matching product information. | Product Owner answers; API documentation. | UI + API | Yes |
+| TS19 | Verify empty results after applying filters | Apply a category, search term or price range that produces no matches. | No unrelated products are displayed and the user receives clear feedback. | Product Owner answers. | UI | Yes |
+| TS20 | Measure search and filtering response times | Record the time taken for search and filtering operations. | Operations complete in approximately two seconds under normal conditions. | Product Owner answers. | UI + API | Partially — automate API timing; observe UI timing. |
+| TS21 | Verify equal-price sorting behaviour | Identify products with equal prices and sort by price. | Results remain consistent and the application does not produce errors. Exact tie-breaking order remains unspecified. | Assumption 3. | UI + API | Exploratory initially |
 
 **Scenario notes:**
 
 - Test data should be selected from the current catalogue rather than relying on fixed product IDs or product counts.
 - API tests should validate response status and relevant response data, not only whether a request succeeds.
-- UI tests should verify the actual displayed product results and active filter behaviour.
-- Where expected behaviour depends on an assumption, the scenario must be reviewed after the product owner provides clarification.
-- Sorting of products with identical names or prices may require an additional scenario once the tie-breaking requirement is confirmed.
-- CO2 Rating sorting will be added only if the product owner confirms it is part of the release scope.
+- UI tests should verify the actual displayed products and active filter behaviour.
+- Confirmed Product Owner answers should be treated as expected requirements.
+- Scenarios based on unresolved assumptions should be reviewed if the Product Owner provides further clarification.
+- Performance measurements should be recorded with the conditions under which they were taken. Network and live-environment conditions may affect results.
+- CO2 Rating sorting will be added to mandatory coverage only if the Product Owner confirms it is part of the release.
 
 ## 6. Test Data and Environment
 
@@ -135,13 +193,16 @@ The live environment is being used because no separate Release 2.4 test environm
 | Existing product with a known full name | Full-name search. |
 | Product with a searchable partial name | Partial-name search. |
 | Product with a name that can be searched in different cases | Case-insensitive search. |
+| Search term with leading and trailing spaces | Whitespace handling. |
+| Search term containing special characters | Special-character handling. |
 | Search term with no matching product | Negative search testing. |
 | Existing category containing products | Category filtering. |
 | Products with different prices | Price filtering and sorting. |
 | Products priced at the selected minimum and maximum boundaries | Boundary testing. |
 | Price range with minimum greater than maximum | Invalid price range testing. |
-| Products satisfying multiple search, category and price conditions | Combined filter testing. |
+| Products satisfying multiple search, category and price conditions | Combined-filter testing. |
 | Products with different names and prices | Sorting verification. |
+| Products with equal prices | Equal-price sorting behaviour. |
 
 ### Test data management
 
@@ -157,7 +218,8 @@ The live environment is being used because no separate Release 2.4 test environm
 - No source code or dedicated Release 2.4 release candidate is available.
 - The live catalogue may change during the test period.
 - Performance measurements may be affected by network conditions and the shared live environment.
-- The final release recommendation will explicitly state that the assessment assumes the live site represents Release 2.4.
+- Mobile and accessibility requirements have not been decided by the Product Owner.
+- The final release recommendation will explicitly state that the live site is being used as the test environment and that the actual release candidate has not been independently verified.
 
 ## 7. Release Criteria
 
@@ -169,10 +231,12 @@ Recommend **Ship** when:
 
 - High-priority search, category, price and combined-filter scenarios pass.
 - Search results contain relevant products and exclude unrelated products.
+- Special-character searches do not break the page.
 - Price filtering returns products within the selected boundaries.
-- Name and price sorting work correctly in both directions.
+- Name and price sorting work correctly in both directions and apply across all results.
 - UI and API results are consistent for the tested cases.
 - Empty-result states provide appropriate feedback.
+- Search and filtering meet the approximately two-second target under the recorded normal test conditions.
 - No unresolved critical or high-severity defects affect the tested release functionality.
 - Available automated tests pass and supporting evidence is recorded.
 - All critical scenarios have been executed and sufficient evidence exists to establish that core product discovery functionality works reliably.
@@ -184,7 +248,7 @@ Recommend **Ship with known risks** when:
 - Core search, filtering and sorting functionality works correctly.
 - Remaining defects are limited to lower-severity issues or behaviours outside the confirmed mandatory release scope.
 - The impact and limitations of outstanding defects are documented.
-- The product owner or relevant release decision-maker explicitly accepts the outstanding risks.
+- The Product Owner or relevant release decision-maker explicitly accepts the outstanding risks.
 - There is no unresolved issue that makes core product discovery unreliable.
 - Any incomplete lower-priority testing is clearly documented and its impact assessed.
 
@@ -193,9 +257,10 @@ Recommend **Ship with known risks** when:
 Recommend **Hold** when:
 
 - Search regularly returns incorrect or unrelated products.
+- Special-character searches break the application or produce unsafe or unusable behaviour.
 - Category, price or combined filters display products that do not satisfy the selected conditions.
 - Price boundary errors cause valid products to be excluded or invalid products to be included.
-- Sorting produces materially incorrect results.
+- Sorting produces materially incorrect results or fails to sort across all results.
 - UI and API inconsistencies indicate that customers may receive misleading product information.
 - A critical or high-severity defect remains unresolved in core search, filtering or sorting functionality.
 - The application crashes, becomes unusable or fails to provide reliable results during core user journeys.
@@ -210,7 +275,8 @@ The final recommendation will include:
 - Automated test execution results.
 - Outstanding defects, their severity and customer impact.
 - Relevant screenshots, API responses and Playwright reports.
-- Any unverified assumptions or outstanding product owner clarifications.
+- Any unverified assumptions or outstanding Product Owner clarifications.
+- Performance measurements and the conditions under which they were taken.
 - Known limitations resulting from testing against the live environment.
 
 The recommendation will explicitly state that testing was performed against the live Toolshop environment and assumes that it represents Release 2.4. It will not claim that the actual release candidate has been independently verified.
